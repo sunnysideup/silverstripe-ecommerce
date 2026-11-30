@@ -43,10 +43,10 @@
     "sunnysideup/silverstripe-ajax-select-field": "dev-main",
     "sunnysideup/yes-no-any-filter": "dev-main",
     "sunnysideup/branded-login-screen": "dev-main",
-    "sunnysideup/one-time-code-authentication": "dev-main"
+    "sunnysideup/one-time-code-authentication": "dev-main",
+    "sunnysideup/flush": "dev-main"
   },
   "suggest": {
-    "sunnysideup/flush": "Better, faster output for tasks",
     "silverstripe/geoip": "Native Silverstripe way to work out the customer country. Make sure this works on your server, before installing it - otherwise it is useless.",
     "symbiote/silverstripe-grouped-cms-menu": "HIGHLY RECOMMENDED! merge e-commerce cms menu items into one section."
   },
