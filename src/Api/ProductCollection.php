@@ -70,7 +70,7 @@ abstract class ProductCollection
     protected function getAdditionalPredeterminedFiltersWhere(): string
     {
         $controller = Controller::curr();
-        if ($controller) {
+        if ($controller instanceof Controller) {
             $request = $controller->getRequest();
             if ($request) {
                 $parentId = intval($this->additionalPredeterminedFilters['parentid'] ?? 0);

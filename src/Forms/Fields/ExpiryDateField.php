@@ -58,7 +58,15 @@ class ExpiryDateField extends TextField
         $monthValue = '';
         $yearValue = '';
         if (4 === strlen((string) $this->value)) {
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $monthValue = substr((string) $this->value, 0, 2);
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $yearValue = substr((string) $this->value, 2, 2);
         }
 
@@ -89,6 +97,10 @@ class ExpiryDateField extends TextField
             return $string;
         }
 
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         return $this->value;
     }
 
@@ -100,6 +112,10 @@ class ExpiryDateField extends TextField
     #[Override]
     public function validate(): ValidationResult
     {
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         $this->beforeExtending('updateValidate', function (ValidationResult $result): void {
             if (! isset($this->value['month'])) {
                 $result->addFieldError(
@@ -125,13 +141,33 @@ class ExpiryDateField extends TextField
                 return;
             }
 
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $value = str_pad((string) $this->value['month'], 2, '0', STR_PAD_LEFT);
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $value .= str_pad((string) $this->value['year'], 2, '0', STR_PAD_LEFT);
 
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $this->value = $value;
 
             // Months are entered as a simple number (e.g. 1, 2, 3)
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $monthValue = substr((string) $this->value, 0, 2);
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $yearValue = '20' . substr((string) $this->value, 2, 2);
 
             $ts = strtotime(date('Y-m-01')) - (60 * 60 * 24);
@@ -159,6 +195,10 @@ class ExpiryDateField extends TextField
     #[Override]
     public function performReadonlyTransformation()
     {
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         return $this->castedCopy(ReadonlyField::class)
             ->setTitle($this->title)
             ->setValue(substr((string) $this->value, 0, 2) . '/' . substr((string) $this->value, 2, 2))
@@ -193,6 +233,10 @@ class ExpiryDateField extends TextField
     {
         //store this for later
         // $oldValue = $this->value;
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         $this->value = $value;
 
         //looking up field by name is expensive, so lets check it needs to change

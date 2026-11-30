@@ -114,7 +114,7 @@ class SearchHistory extends DataObject
          * @deprecated Controller::has_curr() has been deprecated. It will be removed without equivalent functionality to replace it.
          * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
          */
-        $session = Controller::curr() !== null ? Controller::curr()->getRequest()?->getSession() : null;
+        $session = Controller::curr() instanceof Controller ? Controller::curr()->getRequest()?->getSession() : null;
         if ($session) {
             $last = $session->get('SearchHistoryLastEntry');
             if (is_array($last) && ($last['keyword'] ?? '') === $keywordString && ($now - (int) ($last['time'] ?? 0)) < 60) {

@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Ecommerce\Reports;
 
+use SilverStripe\Security\Member;
 use SilverStripe\ORM\DataList;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Forms\DateField;
@@ -38,7 +39,7 @@ trait EcommerceOrderReportTrait
      * The default for reports is: anyone who can use the CMS. That is too much for this data:
      * only shop administrators can see these reports.
      *
-     * @param null|false|\SilverStripe\Security\Member $member
+     * @param null|false|Member $member
      */
     public function canView($member = null)
     {

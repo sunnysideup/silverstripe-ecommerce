@@ -55,13 +55,7 @@ class GridFieldArchiveOldOrdersButton implements GridField_HTMLProvider, GridFie
         }
 
         $title = 'Archive ' . $count . ' order' . (1 === $count ? '' : 's') . ' placed before ' . $this->getCutoffDateNice();
-        $button = new GridField_FormAction(
-            $gridField,
-            self::ACTION_NAME,
-            $title,
-            self::ACTION_NAME,
-            null
-        );
+        $button = GridField_FormAction::create($gridField, self::ACTION_NAME, $title, self::ACTION_NAME, null);
         $button->addExtraClass('btn btn-outline-danger font-icon-trash');
         $button->setAttribute(
             'onclick',

@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Ecommerce\Api;
 
+use SilverStripe\Control\HTTPResponse;
 use Throwable;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\CMS\Controllers\ModelAsController;
@@ -117,7 +118,7 @@ class ConfirmAction
 
         // doInit may have redirected (or set an error), in which case we do not render anything.
         $response = $controller->getResponse();
-        if ($response && $response->isFinished()) {
+        if ($response instanceof HTTPResponse && $response->isFinished()) {
             return '';
         }
 

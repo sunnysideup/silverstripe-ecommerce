@@ -602,7 +602,7 @@ class EcommerceRole extends Extension implements PermissionProvider, PermissionP
      * these orders were placed by someone else.  Only a one-time code does
      * (see onAfterOneTimeCodeLogin).
      */
-    public function afterMemberLoggedIn(): void
+    public function onAfterMemberLoggedIn(): void
     {
         if ($this->getOwner()->EmailVerifiedAt) {
             $this->claimGuestOrdersForVerifiedEmail();
@@ -663,9 +663,9 @@ class EcommerceRole extends Extension implements PermissionProvider, PermissionP
         $owner = $this->getOwner();
         try {
             $keepID = 0;
-            if (Controller::curr() !== null) {
+            if (Controller::curr() instanceof Controller) {
                 $current = LoginSession::getCurrentLoginSession(Controller::curr()->getRequest());
-                if ($current && (int) $current->MemberID === (int) $owner->ID) {
+                if ($current instanceof LoginSession && (int) $current->MemberID === (int) $owner->ID) {
                     $keepID = (int) $current->ID;
                 }
             }
@@ -925,7 +925,7 @@ class EcommerceRole extends Extension implements PermissionProvider, PermissionP
      * without proving that they own it (Order.EmailNotVerified).  Use getOrdersIncludingUnverified for staff.
      * Every customer-facing list of orders (and everything derived from it) should use this method.
      *
-     * @return \SilverStripe\ORM\DataList|Order[]
+     * @return DataList|Order[]
      */
     public function getOrders()
     {
@@ -936,7 +936,7 @@ class EcommerceRole extends Extension implements PermissionProvider, PermissionP
      * ALL the orders that are linked to this member, including the ones that are held until
      * the member has verified their email address.  For staff, NOT for customers.
      *
-     * @return \SilverStripe\ORM\DataList|Order[]
+     * @return DataList|Order[]
      */
     public function getOrdersIncludingUnverified()
     {
@@ -1014,7 +1014,7 @@ class EcommerceRole extends Extension implements PermissionProvider, PermissionP
      * member's email address (through the order's member or through the order's
      * billing address) without being linked by member ID.
      *
-     * @return \SilverStripe\ORM\DataList|Order[]
+     * @return DataList|Order[]
      */
     public function getOrdersIncludingEmailMatches()
     {

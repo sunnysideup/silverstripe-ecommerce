@@ -446,7 +446,7 @@ class CartPageController extends PageController
             if ($orderID !== 0) {
                 $this->currentOrder = Order::get_order_cached((int) $orderID);
             }
-        } elseif ($this->request && $this->request->param('ID') && $this->request->param('Action')) {
+        } elseif ($this->request instanceof HTTPRequest && $this->request->param('ID') && $this->request->param('Action')) {
             //we can not do intval here!
             $id = $this->request->param('ID');
             $action = $this->request->param('Action');

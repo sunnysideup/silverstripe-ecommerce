@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunnysideup\Ecommerce\Api;
 
 use SilverStripe\Core\Config\Configurable;
