@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Ecommerce\Api;
 
+use InvalidArgumentException;
 use SilverStripe\Core\Injector\Injectable;
 use Sunnysideup\Ecommerce\Config\EcommerceConfigClassNames;
 
@@ -68,7 +69,7 @@ class GetParentDetails
     public function __construct(protected object $objectWithParentID, protected string $expectedParentClassName)
     {
         if (! isset($this->objectWithParentID->ParentID)) {
-            user_error('ParentID not set on object', E_USER_ERROR);
+            throw new InvalidArgumentException('ParentID not set on object');
         }
     }
 

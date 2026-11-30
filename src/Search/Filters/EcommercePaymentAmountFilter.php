@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunnysideup\Ecommerce\Search\Filters;
 
 use SilverStripe\ORM\DataObject;

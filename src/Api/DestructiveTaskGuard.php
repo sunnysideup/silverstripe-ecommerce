@@ -60,7 +60,7 @@ class DestructiveTaskGuard
     public static function mayRun(HTTPRequest|null $request, BuildTask $task, string $whatItDoes, string $restriction = self::ANYWHERE): bool
     {
         $title = (string) $task->getTitle();
-        if (! $request && Controller::curr() !== null) {
+        if (! $request && Controller::curr() instanceof Controller) {
             $request = Controller::curr()->getRequest();
         }
 

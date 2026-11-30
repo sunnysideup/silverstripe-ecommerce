@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Ecommerce\Model\Money;
 
+use RuntimeException;
 use Override;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -754,7 +755,7 @@ class EcommercePayment extends DataObject implements EditableEcommerceObject
      */
     public function getPaymentFormFields($amount = 0, ?Order $order = null): FieldList
     {
-        user_error('Please implement getPaymentFormFields() on ' . $this->ClassName, E_USER_ERROR);
+        throw new RuntimeException('Please implement getPaymentFormFields() on ' . $this->ClassName);
 
         return FieldList::create();
     }
@@ -768,7 +769,7 @@ class EcommercePayment extends DataObject implements EditableEcommerceObject
      */
     public function getPaymentFormRequirements(): array
     {
-        user_error('Please implement getPaymentFormRequirements() on ' . $this->ClassName, E_USER_ERROR);
+        throw new RuntimeException('Please implement getPaymentFormRequirements() on ' . $this->ClassName);
 
         return [];
     }
@@ -800,9 +801,9 @@ class EcommercePayment extends DataObject implements EditableEcommerceObject
      * @param array $data The form request data - see OrderForm
      * @param Form  $form The form object submitted on
      */
-    public function processPayment($data, Form $form)
+    public function processPayment($data, Form $form): never
     {
-        user_error('Please implement processPayment() on ' . $this->ClassName, E_USER_ERROR);
+        throw new RuntimeException('Please implement processPayment() on ' . $this->ClassName);
     }
 
     public function PaidObject()

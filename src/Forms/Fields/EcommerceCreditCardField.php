@@ -42,6 +42,10 @@ class EcommerceCreditCardField extends TextField
     public function Field($properties = [])
     {
         Requirements::javascript('sunnysideup/ecommerce: client/javascript/EcomCreditCardValidation.js');
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         $parts = $this->value;
         if (! is_array($parts)) {
             $parts = explode("\n", chunk_split((string) $parts, 4, "\n"));
@@ -79,9 +83,17 @@ class EcommerceCreditCardField extends TextField
     public function dataValue()
     {
         if (is_array($this->value)) {
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             return implode('', $this->value);
         }
 
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         return $this->value;
     }
 
@@ -94,8 +106,16 @@ class EcommerceCreditCardField extends TextField
     #[Override]
     public function validate(): ValidationResult
     {
+        /**
+         * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+         * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+         */
         $this->beforeExtending('updateValidate', function (ValidationResult $result): void {
             // If empty and not required → valid
+            /**
+             * @deprecated FormField::Value() has been deprecated. It will be replaced by getFormattedValue() and getValue().
+             * See: https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+             */
             $cardNumber = trim(implode('', (array) $this->value));
 
             if ($cardNumber === '' && ! $this->Required()) {

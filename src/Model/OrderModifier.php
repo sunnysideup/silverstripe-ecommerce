@@ -2,6 +2,8 @@
 
 namespace Sunnysideup\Ecommerce\Model;
 
+use RuntimeException;
+use InvalidArgumentException;
 use Override;
 use SilverStripe\Forms\Validation\Validator;
 use SilverStripe\ORM\FieldType\DBMoney;
@@ -328,7 +330,7 @@ class OrderModifier extends OrderAttribute
 
     public static function init_for_order($className)
     {
-        user_error('the init_for_order method has been depreciated, instead, use $myModifier->init()', E_USER_ERROR);
+        throw new RuntimeException('the init_for_order method has been depreciated, instead, use $myModifier->init()');
 
         return false;
     }
@@ -542,7 +544,7 @@ class OrderModifier extends OrderAttribute
     public function ShowInTable(): bool
     {
         if (! $this->baseRunUpdateCalled && $this->canBeUpdated()) {
-            user_error('While the order can be edited, you must call the runUpdate method everytime you get the details for this modifier', E_USER_ERROR);
+            throw new InvalidArgumentException('While the order can be edited, you must call the runUpdate method everytime you get the details for this modifier');
         }
 
         return false;

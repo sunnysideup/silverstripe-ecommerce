@@ -2,6 +2,8 @@
 
 namespace Sunnysideup\Ecommerce\Model;
 
+use InvalidArgumentException;
+use RuntimeException;
 use DateTime;
 use Override;
 use SilverStripe\Control\Controller;
@@ -724,7 +726,7 @@ class Order extends DataObject implements EditableEcommerceObject
         $fieldList = parent::scaffoldSearchFields($_params);
 
         //for sales to action only show relevant ones ...
-        if (Controller::curr() && SalesAdmin::class === Controller::curr()->class) {
+        if (Controller::curr() instanceof Controller && SalesAdmin::class === Controller::curr()->class) {
             $statusOptions = OrderStep::admin_manageable_steps();
         } else {
             $statusOptions = OrderStep::get();
@@ -4501,13 +4503,13 @@ class Order extends DataObject implements EditableEcommerceObject
             }
 
             if (! class_exists($emailClassName)) {
-                user_error('Invalid Email ClassName provided: ' . $emailClassName, E_USER_ERROR);
+                throw new InvalidArgumentException('Invalid Email ClassName provided: ' . $emailClassName);
             }
 
             /** @var OrderEmail $email */
             $email = new $emailClassName();
             if (! is_a($email, EcommerceConfigClassNames::getName(Email::class))) {
-                user_error('No correct email class provided.', E_USER_ERROR);
+                throw new RuntimeException('No correct email class provided.');
             }
 
             $email->setFrom($from);

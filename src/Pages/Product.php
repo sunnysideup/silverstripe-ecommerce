@@ -544,10 +544,7 @@ class Product extends Page implements BuyableModel
         if ($this->canPurchase()) {
             $fields->addFieldToTab(
                 'Root.Main',
-                new LiteralField(
-                    'AddToCartLink',
-                    '<p class="message good">' . _t('Product.CAN_BE_ADDED_TO_CART', 'this product can be added to cart') . '</p>'
-                )
+                LiteralField::create('AddToCartLink', '<p class="message good">' . _t('Product.CAN_BE_ADDED_TO_CART', 'this product can be added to cart') . '</p>')
             );
         } else {
             $fields->addFieldToTab(

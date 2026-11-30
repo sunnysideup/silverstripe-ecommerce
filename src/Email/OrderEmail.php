@@ -96,7 +96,7 @@ abstract class OrderEmail extends Email
     public static function get_subject()
     {
         $siteConfig = SiteConfig::current_site_config();
-        if ($siteConfig && $siteConfig->Title) {
+        if ($siteConfig instanceof SiteConfig && $siteConfig->Title) {
             return _t('OrderEmail.SALEUPDATE', 'Sale Update for Order #[OrderNumber] from ') . $siteConfig->Title;
         }
 

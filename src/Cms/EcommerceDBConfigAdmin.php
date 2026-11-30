@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunnysideup\Ecommerce\Cms;
 
 use SilverStripe\Admin\SingleRecordAdmin;
@@ -23,7 +25,7 @@ class EcommerceDBConfigAdmin extends SingleRecordAdmin
         'EDIT_SITECONFIG',
     ];
 
-    public function init()
+    protected function init()
     {
         parent::init();
         // Add JS required for some aspects of the access tab

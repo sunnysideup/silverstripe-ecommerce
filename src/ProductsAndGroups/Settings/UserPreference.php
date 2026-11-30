@@ -64,7 +64,7 @@ class UserPreference
     ];
 
     /**
-     * @var HttpRequest
+     * @var HTTPRequest
      */
     protected $request;
 

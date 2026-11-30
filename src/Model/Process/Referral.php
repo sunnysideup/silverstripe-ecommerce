@@ -348,7 +348,7 @@ class Referral extends DataObject implements EditableEcommerceObject
             // 3. limit the number of referrals per order.
             $existing = Referral::get()->filter(['OrderID' => $order->ID]);
             if ($existing->count() >= (int) Config::inst()->get(Referral::class, 'max_referrals_per_order')) {
-                $last = $existing->sort('ID', 'DESC')->first();
+                $last = $existing->sort(['ID' => 'DESC'])->first();
 
                 return $last ? (int) $last->ID : null;
             }
