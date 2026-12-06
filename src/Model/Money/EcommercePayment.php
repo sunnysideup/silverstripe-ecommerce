@@ -801,7 +801,7 @@ class EcommercePayment extends DataObject implements EditableEcommerceObject
      * @param array $data The form request data - see OrderForm
      * @param Form  $form The form object submitted on
      */
-    public function processPayment($data, Form $form): never
+    public function processPayment($data, Form $form)
     {
         throw new RuntimeException('Please implement processPayment() on ' . $this->ClassName);
     }
