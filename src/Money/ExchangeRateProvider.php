@@ -92,7 +92,8 @@ class ExchangeRateProvider
 
     /**
      * gets a rate from a FROM and a TO currency.
-     * see https://free.currencyconverterapi.com/ for limitations.
+     * Uses European Central Bank reference rates (about 30 currencies, updated on working days),
+     * see https://allratestoday.com/migrate/.
      *
      * @param string $fromCode - UPPERCASE Code, e.g. NZD
      * @param string $toCode   - UPPERCASE Code, e.g. EUR
@@ -106,8 +107,7 @@ class ExchangeRateProvider
         }
 
         $rate = 1;
-        $reference = $fromCode . '_' . $toCode;
-        $url = 'http://free.currencyconverterapi.com/api/v5/convert?q=' . $reference . '&compact=y';
+        $url = 'https://allratestoday.com/api/compat/frankfurter/latest?base=' . $fromCode . '&symbols=' . $toCode;
         $ch = @curl_init();
         if ($ch) {
             $timeout = 5;
@@ -125,11 +125,10 @@ class ExchangeRateProvider
 
         if ($record) {
             $currencyData = json_decode($record);
-            if (property_exists($currencyData, $reference)) {
-                $rate = $currencyData->{$reference}->val;
-                if (! $rate) {
-                    user_error('There was a problem retrieving the exchange rate.');
-                }
+            if (isset($currencyData->rates->{$toCode})) {
+                $rate = (float) $currencyData->rates->{$toCode};
+            } else {
+                user_error('There was a problem retrieving the exchange rate from ' . $fromCode . ' to ' . $toCode . '.');
             }
         }
 
