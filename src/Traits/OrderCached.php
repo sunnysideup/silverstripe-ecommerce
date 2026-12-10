@@ -36,7 +36,9 @@ trait OrderCached
             ($this->orderCached && $this->orderCachedStatusID !== $this->orderCached->StatusID) // no status yet
         ) {
             //retrieve from Database!
-            $this->setOrderCached($this->Order());
+            if ($this->hasMethod('Order')) {
+                $this->setOrderCached($this->Order());
+            }
         }
 
         return $this->orderCached;

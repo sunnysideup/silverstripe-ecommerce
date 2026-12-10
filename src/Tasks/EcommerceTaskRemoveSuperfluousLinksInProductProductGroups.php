@@ -44,7 +44,7 @@ class EcommerceTaskRemoveSuperfluousLinksInProductProductGroups extends BuildTas
 
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
-        $this->verbose = $input->getOption('verbose');
+        $this->verbose = $this->verbose || $output->isVerbose();
 
         if ($this->verbose) {
             $output->writeln('Before: ' . DB::query('SELECT COUNT(ID) FROM Product_ProductGroups;')->value());

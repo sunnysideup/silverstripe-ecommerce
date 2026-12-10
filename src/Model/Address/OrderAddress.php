@@ -653,7 +653,7 @@ class OrderAddress extends DataObject implements EditableEcommerceObject
     protected function onAfterWrite()
     {
         parent::onAfterWrite();
-        if ($this->exists()) {
+        if ($this->exists() && $this->baseClassLinkingToOrder()) {
             $order = Order::get()->setUseCache($cacheDataObjectGetOne = false)->filter([Config::inst()->get($this->ClassName, 'table_name') . 'ID' => $this->ID])->first();
             if ($order && $order->ID !== $this->OrderID) {
                 $this->OrderID = $order->ID;
