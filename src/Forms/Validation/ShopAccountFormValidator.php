@@ -181,6 +181,11 @@ class ShopAccountFormValidator extends RequiredFieldsValidator
     {
         $minLength = (int) Config::inst()->get(ShopAccountFormValidator::class, 'minimum_password_length');
         $validator = Member::password_validator();
-        return max($minLength, $validator->getMinLength());
+        // Entropy-based and other validators may not define a fixed minimum length.
+        if ($validator && method_exists($validator, 'getMinLength')) {
+            return max($minLength, $validator->getMinLength());
+        }
+
+        return $minLength;
     }
 }
