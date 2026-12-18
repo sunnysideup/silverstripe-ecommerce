@@ -154,7 +154,7 @@ abstract class OrderEmail extends Email
                 }
             }
             //last chance to adjust
-            $this->extend('adjustOrderEmailSending', $this, $order);
+            $this->extend('adjustOrderEmailSending', $this, $this->order);
             if ($returnBodyOnly) {
                 return (string) $this->getHtmlBody();
             }
@@ -178,9 +178,32 @@ abstract class OrderEmail extends Email
     public function html($body, string $charset = 'utf-8'): static
     {
         if (null !== $body && is_string($body)) {
+            $this->extend('updateOrderEmailBody', $body);
             $body = self::emogrify_html($body);
         }
         return parent::html($body, $charset);
+    }
+
+    /**
+     * Plain text version of the body.
+     * The body is set here when the email is sent (the templates are rendered at that point),
+     * so this is the place where extensions can adjust it (see updateOrderEmailBody).
+     *
+     * @param resource|string|null $body
+     *
+     * @return $this
+     */
+    public function text($body, string $charset = 'utf-8'): static
+    {
+        if (null !== $body && is_string($body)) {
+            $this->extend('updateOrderEmailBody', $body);
+        }
+        return parent::text($body, $charset);
+    }
+
+    public function getOrder(): ?Order
+    {
+        return $this->order;
     }
 
     protected function fixupSubject()
