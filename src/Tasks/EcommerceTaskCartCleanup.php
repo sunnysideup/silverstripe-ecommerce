@@ -145,6 +145,31 @@ class EcommerceTaskCartCleanup extends BuildTask
     private static $never_delete_if_linked_to_member = true;
 
     /**
+     * Carts that are linked to a record in one of these tables are not deleted, not even with purge=1,
+     * for protected_for_days days after they were last edited.
+     * They are orders where something went wrong around payment, and the cart is the only trace we have.
+     *
+     * Format: table => ['column' => column that holds the order ID, 'where' => optional extra SQL condition on that table].
+     * Other modules (e.g. a payment gateway) can add their own tables with YAML config.
+     *
+     * @var array
+     */
+    private static $protected_if_linked_in = [
+        'EcommercePayment' => [
+            'column' => 'OrderID',
+            'where' => '',
+        ],
+    ];
+
+    /**
+     * How long (in days since the cart was last edited) a cart in protected_if_linked_in is kept.
+     * After that it can be deleted like any other abandoned cart. 0 = keep for ever.
+     *
+     * @var int
+     */
+    private static $protected_for_days = 180;
+
+    /**
      * @var array
      */
     private static $one_to_one_classes = [
@@ -259,7 +284,7 @@ class EcommerceTaskCartCleanup extends BuildTask
         $timeWithMember = strtotime('-' . $clearMinutesWithMember . ' minutes');
         $whereWithMember = '"StatusID" = ' . $createdStepID . " AND UNIX_TIMESTAMP(\"Order\".\"LastEdited\") < {$timeWithMember} ";
 
-        $where = '(' . $whereWithoutMember . ') OR (' . $whereWithMember . ')';
+        $where = $this->excludeProtectedCarts('(' . $whereWithoutMember . ') OR (' . $whereWithMember . ')');
         $oldCarts = $this->getOldCarts($where);
         if ($oldCarts->exists()) {
             $count = 0;
@@ -322,7 +347,7 @@ class EcommerceTaskCartCleanup extends BuildTask
         //EMPTY ORDERS
         $clearMinutes = EcommerceConfig::get(EcommerceTaskCartCleanup::class, 'clear_minutes_empty_carts');
         $time = strtotime('-' . $clearMinutes . ' minutes');
-        $where = "\"StatusID\" = 0 AND UNIX_TIMESTAMP(\"Order\".\"LastEdited\") < {$time} ";
+        $where = $this->excludeProtectedCarts("\"StatusID\" = 0 AND UNIX_TIMESTAMP(\"Order\".\"LastEdited\") < {$time} ");
         $oldCarts = $this->getOldCarts($where);
 
         if ($oldCarts->exists()) {
@@ -537,6 +562,43 @@ class EcommerceTaskCartCleanup extends BuildTask
             ob_flush();
             flush();
         }
+    }
+
+    /**
+     * Adds "AND NOT EXISTS (...)" for every table in protected_if_linked_in, so carts with a
+     * payment (attempt) are not selected for deletion until protected_for_days have passed.
+     *
+     * The table and column names come from config, so anything but a plain name stops the task:
+     * when in doubt we must delete nothing.
+     */
+    protected function excludeProtectedCarts(string $where): string
+    {
+        $notLinked = [];
+        $protected = (array) EcommerceConfig::get(EcommerceTaskCartCleanup::class, 'protected_if_linked_in');
+        foreach ($protected as $table => $details) {
+            $details = (array) $details;
+            $column = (string) ($details['column'] ?? 'OrderID');
+            $extra = trim((string) ($details['where'] ?? ''));
+            if (preg_match('/^\w+$/', (string) $table) !== 1 || preg_match('/^\w+$/', $column) !== 1) {
+                throw new \InvalidArgumentException('Invalid protected_if_linked_in config for cart cleanup: ' . $table);
+            }
+
+            $notLinked[] = 'NOT EXISTS (SELECT 1 FROM "' . $table . '" WHERE "' . $table . '"."' . $column . '" = "Order"."ID"'
+                . ($extra !== '' ? ' AND (' . $extra . ')' : '')
+                . ')';
+        }
+        if ($notLinked === []) {
+            return $where;
+        }
+
+        $keep = implode(' AND ', $notLinked);
+        $days = (int) EcommerceConfig::get(EcommerceTaskCartCleanup::class, 'protected_for_days');
+        if ($days > 0) {
+            // protection runs out: after this many days the cart can go like any other
+            $keep = '"Order"."LastEdited" < \'' . date('Y-m-d H:i:s', strtotime('-' . $days . ' days')) . '\' OR (' . $keep . ')';
+        }
+
+        return '(' . $where . ') AND (' . $keep . ')';
     }
 
     protected function getOldCarts($where): DataList
