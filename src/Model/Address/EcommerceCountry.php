@@ -16,6 +16,7 @@ use Sunnysideup\Ecommerce\Interfaces\EditableEcommerceObject;
 use Sunnysideup\Ecommerce\Model\Extensions\EcommerceRole;
 use Sunnysideup\Ecommerce\Model\Order;
 use Sunnysideup\Ecommerce\Tasks\EcommerceTaskCountryAndRegion;
+use Sunnysideup\OneTimeCode\ClientIp;
 
 /**
  * Class \Sunnysideup\Ecommerce\Model\Address\EcommerceCountry
@@ -378,6 +379,20 @@ class EcommerceCountry extends DataObject implements EditableEcommerceObject
         $ip = $visitorCountryProvider->getIP();
 
         return is_string($ip) && filter_var(trim($ip), FILTER_VALIDATE_IP) ? trim($ip) : '';
+    }
+
+    /**
+     * The value to count requests under (rate limits): the visitor IP, but IPv6 addresses as their /64.
+     * One visitor usually has a whole /64, so changing the last part of the address must not give a new allowance.
+     * Use get_ip() when you need the actual address (logging, orders, geo lookups).
+     *
+     * @return string (IPv4 address, IPv6 /64, or empty)
+     */
+    public static function get_ip_bucket(): string
+    {
+        $ip = self::get_ip();
+
+        return $ip === '' ? '' : ClientIp::bucket($ip);
     }
 
     /**
