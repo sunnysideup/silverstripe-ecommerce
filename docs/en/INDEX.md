@@ -28,3 +28,9 @@ Sunnysideup\Ecommerce\Tasks\EcommerceTaskCartCleanup:
 
 Table and column names must be plain names (letters, digits, underscore); anything else stops the task without deleting anything.
 Flush after changing this config.
+
+# Limits on product list request variables
+
+- `sort`, `filter`, `display`, `searchfilter` and the search form values must be plain strings (`sort[]=x` is ignored). `ProductSearchForm` ignores array values.
+- `ProductGroupFilter.maximum_number_of_group_tokens` (10): at most this many tokens of a `groupfilter` (`my-group.123,other-group.456`) are used.
+- `ProductGroupController.maximum_start` (50000): the highest `start` accepted. A `start` beyond the last product shows the last page.
