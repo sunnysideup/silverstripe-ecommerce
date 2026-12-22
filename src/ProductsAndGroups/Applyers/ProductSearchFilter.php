@@ -264,7 +264,7 @@ class ProductSearchFilter extends BaseApplyer
             $getVars = Controller::curr()?->getRequest()?->getVars();
             if ($getVars) {
                 $this->debug = ! empty($getVars['showdebug']);
-                $this->debugKeywords = isset($getVars['searchfilter']) && strpos($getVars['searchfilter'], 'showdebugkeywords~1') !== false;
+                $this->debugKeywords = isset($getVars['searchfilter']) && is_string($getVars['searchfilter']) && strpos($getVars['searchfilter'], 'showdebugkeywords~1') !== false;
             }
         }
     }

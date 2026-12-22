@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Ecommerce\ProductsAndGroups\Applyers;
 
+use SilverStripe\Core\Config\Config;
 use Sunnysideup\Ecommerce\Api\ArrayMethods;
 use Sunnysideup\Ecommerce\Pages\ProductGroup;
 
@@ -11,6 +12,13 @@ use Sunnysideup\Ecommerce\Pages\ProductGroup;
 class ProductGroupFilter extends BaseApplyer
 {
     protected static $get_group_from_get_variable_store = [];
+
+    /**
+     * The most group tokens (my-group.123,other-group.456) that are used from one request.
+     *
+     * @var int
+     */
+    private static $maximum_number_of_group_tokens = 10;
 
     /**
      * make sure that these do not exist as a URLSegment.
@@ -64,7 +72,9 @@ class ProductGroupFilter extends BaseApplyer
         }
 
         $groups = [];
-        foreach (explode(',', $getVar) as $onePart) {
+        // every token costs database queries, so only the first few are used
+        $maxTokens = max(1, (int) Config::inst()->get(self::class, 'maximum_number_of_group_tokens'));
+        foreach (array_slice(explode(',', $getVar), 0, $maxTokens) as $onePart) {
             $onePart = trim($onePart);
             if ('' === $onePart) {
                 continue;

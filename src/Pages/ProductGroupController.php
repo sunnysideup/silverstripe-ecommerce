@@ -101,6 +101,13 @@ class ProductGroupController extends PageController
     private static $client_side_list_max_products = 0;
 
     /**
+     * The highest `start` (offset of the first product shown) that is accepted. There are fewer products than this.
+     *
+     * @var int
+     */
+    private static $maximum_start = 50000;
+
+    /**
      * @var null|bool
      */
     protected $clientSideListModeCache;
@@ -1139,6 +1146,7 @@ class ProductGroupController extends PageController
     protected function init()
     {
         parent::init();
+        $this->normaliseStartVariable();
         if ($this->request->getVar('reload')) {
             return $this->redirect($this->Link());
         }
@@ -1159,6 +1167,27 @@ class ProductGroupController extends PageController
         $this->saveUserPreferences();
         $this->setSearchString();
         //makes sure best match only applies to search -i.e. reset otherwise.
+    }
+
+    /**
+     * `start` must be a whole number between 1 and `maximum_start`, anything else is dropped.
+     * It ends up in cache keys and in the OFFSET of the product query.
+     */
+    protected function normaliseStartVariable(): void
+    {
+        $start = $this->request->getVar('start');
+        if (null === $start) {
+            return;
+        }
+
+        $start = is_scalar($start) ? (int) $start : 0;
+        if ($start < 1) {
+            unset($this->request['start']);
+
+            return;
+        }
+
+        $this->request['start'] = min($start, max(1, (int) $this->config()->get('maximum_start')));
     }
 
     protected function setIdArrayDefaultSort($idArray, $alternativeSort = null)
@@ -1199,10 +1228,23 @@ class ProductGroupController extends PageController
                 $obj->setPageLength(max(1, $list->count()));
             } else {
                 $obj->setPageLength($this->getProductsPerPageCalculated());
+                $this->moveStartBackToLastPage($obj);
             }
         }
 
         return $obj;
+    }
+
+    /**
+     * A start beyond the last item would only show an empty page, so show the last page instead.
+     */
+    protected function moveStartBackToLastPage(PaginatedList $paginatedList): void
+    {
+        $length = $paginatedList->getPageLength();
+        $total = $paginatedList->getTotalItems();
+        if ($length > 0 && $paginatedList->getPageStart() >= $total) {
+            $paginatedList->setPageStart((int) (floor(max(0, $total - 1) / $length) * $length));
+        }
     }
 
     protected function MaxNumberOfProductsPerPageAbsolute(): int

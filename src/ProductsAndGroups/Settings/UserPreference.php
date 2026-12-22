@@ -227,6 +227,11 @@ class UserPreference
                 $newPreference = $overrideArray[$type];
             } elseif (! isset($this->userPreferences[$type])) {
                 $newPreference = $this->request->getVar($getVariableName);
+                // e.g. sort[]=x is not a valid preference, only a string is
+                if (! is_string($newPreference)) {
+                    $newPreference = null;
+                }
+
                 if ('GROUPFILTER' === $type) {
                     // group filters are sent as a POST variable so that robots can not
                     // crawl every combination (see ProductGroupController::init).

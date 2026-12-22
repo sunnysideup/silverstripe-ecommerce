@@ -77,10 +77,12 @@ class ProductSearchForm extends Form
         $searchVar = $this->getVariableContainingSearchParams();
         $condensedData = $request->getVar($searchVar);
         unset($getVars[$searchVar]);
-        if ($condensedData) {
+        if ($condensedData && is_string($condensedData)) {
             $data = GetVariables::url_string_to_array($condensedData);
             $getVars = array_merge($getVars, $data);
         }
+        // e.g. MinimumPrice[]=1 is not a valid value
+        $getVars = array_filter($getVars, 'is_scalar');
         $defaults = [];
         $defaults['Keyword'] = $getVars['Keyword'] ?? $getVars['keyword'] ?? '';
         $defaults['MinimumPrice'] = $getVars['MinimumPrice'] ?? $getVars['minimumprice'] ?? 0;
