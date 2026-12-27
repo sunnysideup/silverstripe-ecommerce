@@ -19,6 +19,7 @@ use SilverStripe\Assets\Image;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Convert;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordViewer;
 use SilverStripe\Forms\HeaderField;
@@ -503,42 +504,52 @@ class Product extends Page implements BuyableModel
             $hasPhysicalDispatchField->setTitle(_t('Product.HAS_PHYSICAL_DISPATCH', 'Has Physical Dispatch'));
         }
 
+        $weightField = $fields->dataFieldByName('Weight');
+        if ($weightField) {
+            $weightField->setTitle(_t('Product.WEIGHT', 'Weight'));
+            $weightField->setScale(3);
+        }
+
+        $quantifierField = $fields->dataFieldByName('Quantifier');
+        if ($quantifierField) {
+            $quantifierField->setTitle(_t('Product.QUANTIFIER', 'Quantifier'));
+            $quantifierField->setDescription(_t('Product.QUANTIFIER_EXPLANATION', 'e.g. per kilo, per month, per dozen, each'));
+        }
+
+        $modelField = $fields->dataFieldByName('Model');
+        if ($modelField) {
+            $modelField->setTitle(_t('Product.MODEL', 'Model'));
+        }
+
+        $searchBoostField = $fields->dataFieldByName('SearchBoost');
+        if ($searchBoostField) {
+            $searchBoostField->setTitle('Search Boost');
+            $searchBoostField->setDescription(
+                '
+                    Higher boost means product will appear more up-front in search results.
+                    Zero is the default.
+                    Negative numbers make it less likely to appear.
+                    Use sparingly! If you use it enter a number between -5 and 5 only.
+                    For example 3 is a good number to get a badly peforming product near the front.
+                    '
+            );
+            $searchBoostField->setScale(2);
+        }
+
         // Add detail fields
         $detailFields = array_filter([
             $featuredProductField,
             $shortDescriptionField,
             $contentField,
             $hasPhysicalDispatchField,
+            $weightField,
+            $quantifierField,
+            $modelField,
+            $searchBoostField,
         ]);
 
         if ($detailFields !== []) {
             $fields->addFieldsToTab('Root.Details', $detailFields);
-        }
-
-        if (EcommerceConfig::inst()->ProductsHaveWeight) {
-            $weightField = $fields->dataFieldByName('Weight');
-            if ($weightField) {
-                $weightField->setTitle(_t('Product.WEIGHT', 'Weight'));
-                $weightField->setScale(3);
-                $fields->addFieldToTab('Root.Details', $weightField);
-            }
-        }
-
-        if ($config->ProductsHaveModelNames) {
-            $modelField = $fields->dataFieldByName('Model');
-            if ($modelField) {
-                $modelField->setTitle(_t('Product.MODEL', 'Model'));
-                $fields->addFieldToTab('Root.Details', $modelField);
-            }
-        }
-
-        if ($config->ProductsHaveQuantifiers) {
-            $quantifierField = $fields->dataFieldByName('Quantifier');
-            if ($quantifierField) {
-                $quantifierField->setTitle(_t('Product.QUANTIFIER', 'Quantifier'));
-                $quantifierField->setDescription(_t('Product.QUANTIFIER_EXPLANATION', 'e.g. per kilo, per month, per dozen, each'));
-                $fields->addFieldToTab('Root.Details', $quantifierField);
-            }
         }
 
         if ($this->canPurchase()) {
@@ -628,11 +639,11 @@ class Product extends Page implements BuyableModel
                 $searchDetails = '
                     <h2>Title recorded (prioritised in search)</h2>
                     <p>
-                        ' . $mySearchDetail->Title . '
+                        ' . Convert::raw2xml($mySearchDetail->Title) . '
                     </p>
                     <h2>Keywords recorded</h2>
                     <p>
-                        ' . $mySearchDetail->Data . '
+                        ' . Convert::raw2xml($mySearchDetail->Data) . '
                     </p>
                     <p>
                         <a href="' . $mySearchDetail->CMSEditLink() . '">See Search Keywords Recorded (last updated: ' . $mySearchDetail->LastEdited . ')</a>
@@ -644,30 +655,12 @@ class Product extends Page implements BuyableModel
                     </p>';
             }
 
-            $searchBoostField = $fields->dataFieldByName('SearchBoost');
-            if ($searchBoostField) {
-                $searchBoostField->setTitle('Search Boost');
-                $searchBoostField->setDescription(
-                    '
-                        Higher boost means product will appear more up-front in search results.
-                        Zero is the default.
-                        Negative numbers make it less likely to appear.
-                        Use sparingly! If you use it enter a number between -5 and 5 only.
-                        For example 3 is a good number to get a badly peforming product near the front.
-                        '
-                );
-                $searchBoostField->setScale(2);
-            }
-
-            $fields->addFieldsToTab(
+            $fields->addFieldToTab(
                 'Root.Search',
-                array_filter([
-                    $searchBoostField,
-                    LiteralField::create(
-                        'SearchDetails',
-                        $searchDetails
-                    ),
-                ])
+                LiteralField::create(
+                    'SearchDetails',
+                    $searchDetails
+                )
             );
         }
 
@@ -698,11 +691,11 @@ class Product extends Page implements BuyableModel
                 ON
                     SiteTree_Versions.RecordID = Product_Versions.RecordID AND
                     SiteTree_Versions.Version = Product_Versions.Version
-            WHERE InternalItemID = \'' . $code . '\'
+            WHERE InternalItemID = ?
             ORDER BY Product_Versions.ID DESC
-            LIMIT ' . $limit . '; ';
+            LIMIT ' . (int) ($limit ?: 50) . '; ';
         $array = [];
-        $rows = DB::query($sql);
+        $rows = DB::prepared_query($sql, [$code]);
         $previousCheck = '';
         foreach ($rows as $row) {
             $check = $row['Price'] . '-' . ($row['AllowPurchase'] ? 'Y' : 'N') . '-' . $row['Title'];
