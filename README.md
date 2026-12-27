@@ -55,6 +55,41 @@ We recommend that you:
   4. adjust the configurations that you would like to use.
 
 
+### Order email extension hooks
+
+`Sunnysideup\Ecommerce\Email\OrderEmail` calls these on its extensions:
+
+- `adjustOrderEmailSending($email, $order)`: last chance to change the email, before the templates are rendered.
+- `updateOrderEmailBody(&$body)`: called whenever the html or the plain text body is set (this happens when the email is sent,
+  after the templates have been rendered). Use it to change or remove content of the final body.
+  `$this->getOwner()->getOrder()` returns the order the email is about.
+
+### Abandoned cart cleanup keeps carts with a payment
+
+`EcommerceTaskCartCleanup` does not delete carts that are linked to a record in one of the tables in the `protected_if_linked_in`
+config (even with `purge=1`). By default that is `EcommercePayment` (any status): a cart with a payment attempt is an order where
+something went wrong, and the cart is the only trace we have. The protection ends `protected_for_days` (default 180, counted from the
+last edit of the cart) after which the cart is deleted like any other. Set it to 0 to keep them for ever.
+
+Other modules can protect their own tables with YAML. `column` holds the order ID, `where` is an optional extra SQL condition on that table:
+
+```yaml
+Sunnysideup\Ecommerce\Tasks\EcommerceTaskCartCleanup:
+  protected_if_linked_in:
+    MyGatewayAttempt:
+      column: OrderID
+      where: '"Flagged" IS NOT NULL'
+```
+
+Table and column names must be plain names (letters, digits, underscore); anything else stops the task without deleting anything.
+Flush after changing this config.
+
+### Limits on product list request variables
+
+- `sort`, `filter`, `display`, `searchfilter` and the search form values must be plain strings (`sort[]=x` is ignored). `ProductSearchForm` ignores array values.
+- `ProductGroupFilter.maximum_number_of_group_tokens` (10): at most this many tokens of a `groupfilter` (`my-group.123,other-group.456`) are used.
+- `ProductGroupController.maximum_start` (50000): the highest `start` accepted. A `start` beyond the last product shows the last page.
+
 ## Contributing
 
 
