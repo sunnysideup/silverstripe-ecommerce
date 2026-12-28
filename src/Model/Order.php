@@ -3825,9 +3825,31 @@ class Order extends DataObject implements EditableEcommerceObject
      */
     public function SubmitErrors()
     {
-        $al = null;
         // problems that make it impossible to link the order to a customer (see submissionProblems)
-        $problems = $this->submissionProblems();
+        return $this->buildSubmitErrors($this->submissionProblems());
+    }
+
+    /**
+     * The submit errors to show in the cart table.
+     *
+     * The cart table is shown before customers have had a chance to enter their details,
+     * so it leaves out submissionProblems. Those are shown with the final order form (see SubmitErrors).
+     *
+     * @return null|ArrayList
+     */
+    public function CartSubmitErrors()
+    {
+        return $this->buildSubmitErrors([]);
+    }
+
+    /**
+     * @param string[] $problems
+     *
+     * @return null|ArrayList
+     */
+    protected function buildSubmitErrors(array $problems)
+    {
+        $al = null;
         $extendedSubmitErrors = $this->extend('updateSubmitErrors');
         if ([] !== $problems || (null !== $extendedSubmitErrors && is_array($extendedSubmitErrors) && count($extendedSubmitErrors))) {
             $al = ArrayList::create();

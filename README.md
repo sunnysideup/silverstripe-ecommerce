@@ -55,6 +55,12 @@ We recommend that you:
   4. adjust the configurations that you would like to use.
 
 
+### Checkout warnings
+
+The cart table (cart and checkout pages) shows the errors added by `updateSubmitErrors` extensions (`Order::CartSubmitErrors`).
+The final order form also shows problems such as a missing email address or customer (`Order::SubmitErrors`), once customers
+have reached the point of placing the order. If your theme overrides `Order_Content_Editable.ss`, use `$CartSubmitErrors` there.
+
 ### Order email extension hooks
 
 `Sunnysideup\Ecommerce\Email\OrderEmail` calls these on its extensions:

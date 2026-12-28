@@ -54,11 +54,11 @@
         <tr class="cartMessage">
             <td colspan="5" class="center $CartStatusClass fiveCols" id="$AJAXDefinitions.TableMessageID">
                 $CartStatusMessage
-                <% if $SubmitErrors %>
+                <% if $CartSubmitErrors %>
                 <div class="submitErrors">
                     <p class="warning message"><%t Order.AREAS_THAT_NEED_ATTENTION 'areas that need attention' %></p>
                 <ul>
-                <% loop $SubmitErrors %>
+                <% loop $CartSubmitErrors %>
                     <li>$Title</li>
                 <% end_loop %>
                 </ul>
