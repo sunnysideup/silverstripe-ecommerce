@@ -14,6 +14,7 @@ use SilverStripe\Security\Permission;
 use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\Requirements;
 use Sunnysideup\Ecommerce\Api\AttemptLimiter;
+use Sunnysideup\Ecommerce\Api\SameSiteRedirect;
 use Sunnysideup\Ecommerce\Api\SetThemed;
 use Sunnysideup\Ecommerce\Api\ShoppingCart;
 use Sunnysideup\Ecommerce\Config\EcommerceConfig;
@@ -125,8 +126,9 @@ class OrderConfirmationPageController extends CartPageController
         // The order has been retrieved and stored in the session (see CartPageController::init),
         // so we send people to the link of the order without the token.
         // This keeps the token out of the browser history, analytics, chat widgets, screenshots, etc...
+        // The customer often arrives from another website (e.g. webmail), hence SameSiteRedirect.
         if ($this->currentOrder && $this->currentOrder->exists()) {
-            return $this->redirect($this->currentOrder->Link());
+            return SameSiteRedirect::response($this->currentOrder->Link());
         }
 
         return [];

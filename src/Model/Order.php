@@ -312,7 +312,7 @@ class Order extends DataObject implements EditableEcommerceObject
      *
      * @var string
      */
-    private static $date_format_for_title = 'd MMM Y, HH:mm ';
+    private static $date_format_for_title = 'd MMM y, HH:mm ';
 
     /**
      * @var bool

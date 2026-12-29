@@ -37,7 +37,7 @@ class OrderFiltersAroundDateFilter extends ExactMatchFilter
         $date = DBDate::create();
         $date->setValue(strtotime((string) $value));
         if ($date->getTimestamp() > 0) {
-            $formattedDate = $date->format('Y-MM-d');
+            $formattedDate = $date->format('y-MM-d');
 
             $distanceFromToday = time() - strtotime((string) $value);
             $distanceFromTodayInDays = $distanceFromToday / 86400;

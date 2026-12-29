@@ -51,7 +51,7 @@ class EcommercePaymentFiltersAroundDateFilter extends ExactMatchFilter
         $distanceFromToday = time() - strtotime((string) $value);
         $maxDays = round($distanceFromToday / (($this->divider * 2) * 86400)) + 1;
 
-        $formattedDate = $date->format('Y-MM-d');
+        $formattedDate = $date->format('y-MM-d');
 
         // changed for PostgreSQL compatability
         // NOTE - we may wish to add DATEDIFF function to PostgreSQL schema, it's just that this would be the FIRST function added for SilverStripe

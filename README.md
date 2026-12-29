@@ -12,6 +12,10 @@
 
 Please contact us for more information.  For selected projects, we can provide you with two hours of free of charge help to get started with this module.
 
+### Order links
+
+- The link to view an order without logging in also works when opened from another website (e.g. webmail), with a `SameSite=Strict` session cookie.
+
 ### Outstanding issues (Silverstripe 6 review)
 
 - composer.json: `silverstripe/geoip` (suggest) has no confirmed Silverstripe 6 version; left in suggest - minor.
