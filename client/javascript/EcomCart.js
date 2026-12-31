@@ -967,30 +967,20 @@ const EcomCart = {
       oldParams.set('groupfilter', EcomCart.liveGroupFilterTokens.join(','))
     }
 
-    // Combine all keys from both old and new params, excluding dataResetFor
-    const allKeys = new Set([
-      ...Array.from(oldParams.keys()),
-      ...Array.from(base.searchParams.keys())
-    ])
-    // Track if there’s exactly one change and if that change is 'start'
-    let changeCount = 0
-    let onlyStartChanged = true
-    allKeys.forEach(key => {
-      const oldValue = oldParams.get(key)
-      const newValue = base.searchParams.get(key)
-      if (oldValue !== newValue && key !== 'ajax') {
-        changeCount++
-        if (key !== 'start') {
-          onlyStartChanged = false
-        }
-      }
-    })
+    // the page number only ever comes from the link that was used
+    oldParams.delete('start')
 
-    // Remove 'start' if there's more than one change, if the only change isn't 'start',
-    // or if 'start' is zero
-    if (changeCount > 1 || onlyStartChanged === false) {
+    // Only a change to what is listed goes back to the first page. Anything else that is
+    // different, such as a tracking parameter or group filters that are not in the link, does not.
+    const listChanged =
+      (dataResetFor && oldParams.has(dataResetFor)) ||
+      ['sort', 'filter', 'display', 'searchfilter', 'groupfilter'].some(
+        key =>
+          base.searchParams.has(key) &&
+          base.searchParams.get(key) !== oldParams.get(key)
+      )
+    if (listChanged) {
       base.searchParams.delete('start')
-      oldParams.delete('start')
     }
 
     // Merge old params that aren't in base and aren't dataResetFor

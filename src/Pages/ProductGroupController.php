@@ -4,6 +4,7 @@ namespace Sunnysideup\Ecommerce\Pages;
 
 use PageController;
 use SilverStripe\Control\Director;
+use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\ArrayList;
@@ -245,10 +246,34 @@ class ProductGroupController extends PageController
         if ($this->ProductGroupListAreCacheable()) {
             // Another page of the same list is different html, so the start is always part of the key
             // (the template call without arguments used to leave it out, which served page 1 for every page).
-            return $this->getUserPreferencesClass()->ProductGroupListCachingKey(true);
+            // the same goes for the get variables that are in the page links
+            return $this->getUserPreferencesClass()->ProductGroupListCachingKey(true, http_build_query($this->getListGetVars()));
         }
 
         return '';
+    }
+
+    /**
+     * The get variables that change what is listed: start and the sort, filter, etc... ones.
+     */
+    protected function getListGetVars(): array
+    {
+        $names = ['start'];
+        foreach ($this->getSortFilterDisplayValues() as $values) {
+            $names[] = $values['getVariable'];
+        }
+
+        return array_intersect_key($this->request->getVars(), array_flip($names));
+    }
+
+    /**
+     * The request that the page links are built from. The links are part of the cached html of the
+     * list, so anything else in the url (utm_source, gclid, ajax, etc...) would be served to every
+     * other visitor.
+     */
+    protected function getListRequest(): HTTPRequest
+    {
+        return new HTTPRequest('GET', $this->request->getURL(), $this->getListGetVars());
     }
 
     /**
@@ -1221,7 +1246,7 @@ class ProductGroupController extends PageController
     {
         $obj = null;
         if ($list->exists()) {
-            $obj = PaginatedList::create($list, $this->request);
+            $obj = PaginatedList::create($list, $this->getListRequest());
             if ($this->ClientSideListMode()) {
                 // everything on one page, the browser does the paging
                 $obj->setPageStart(0);

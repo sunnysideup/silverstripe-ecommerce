@@ -1,5 +1,14 @@
 Please contact us for more information.  For selected projects, we can provide you with two hours of free of charge help to get started with this module.
 
+## Product list page links
+
+The html of a product list, including its page links, is cached and shown to every visitor. So the links only carry the get
+variables that change the list: `start` and the `getVariable` of each sort, filter, search, group filter and display option
+(`ProductGroupController::getListRequest()`). Anything else in the url, such as tracking parameters, is left out.
+A list that reads its own get variable needs to add it in `getListGetVars()`.
+
+In the browser (`EcomCart.mergeUrlParamsForAjax`) a list goes back to page one only when its sort, filter, etc. changes.
+
 ## Order email extension hooks
 
 `Sunnysideup\Ecommerce\Email\OrderEmail` calls these on its extensions:
