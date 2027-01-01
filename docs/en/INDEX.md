@@ -103,3 +103,6 @@ Sunnysideup\Ecommerce\Pages\ProductGroupController:
 `sort`, `filter`, `display`, `groupfilter` and `start` can be POSTed to a product group page, so that a
 reloaded list does not need a url. Extensions can add options to filter for in the browser with
 `updateClientListGroupMap(array &$map)`.
+
+A page that has the group filter in its address for good (a page of its own, e.g. brand + type) returns
+`true` from `clientSideListPageHasGroupFilter()`: then `?groupfilter=` is not redirected to the `#` part.

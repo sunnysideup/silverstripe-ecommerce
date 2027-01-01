@@ -1086,6 +1086,15 @@ class ProductGroupController extends PageController
     }
 
     /**
+     * Is the group filter in the url part of this page (a page of its own), rather than a choice of
+     * the visitor? Then it stays in the url, it is not moved to the hash.
+     */
+    protected function clientSideListPageHasGroupFilter(): bool
+    {
+        return false;
+    }
+
+    /**
      * Group filter, filter, sort and page are kept in the "hash" of the URL
      * (the part after the #, which is not sent to the server) for the client side list mode.
      * If any of these are requested using GET variables, then this returns the
@@ -1095,7 +1104,8 @@ class ProductGroupController extends PageController
     {
         $getVars = $this->request->getVars();
         $hashVars = [];
-        foreach (['GROUPFILTER', 'FILTER', 'SORT'] as $type) {
+        $types = $this->clientSideListPageHasGroupFilter() ? ['FILTER', 'SORT'] : ['GROUPFILTER', 'FILTER', 'SORT'];
+        foreach ($types as $type) {
             $name = $this->getSortFilterDisplayValues($type, 'getVariable');
             if (isset($getVars[$name])) {
                 if (is_string($getVars[$name]) && '' !== $getVars[$name]) {
