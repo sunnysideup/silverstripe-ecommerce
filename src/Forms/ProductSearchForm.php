@@ -168,6 +168,7 @@ class ProductSearchForm extends Form
 
     public function forTemplate()
     {
+        $this->orderPriceRange();
         if ($this->hasOnlyThisSection()) {
             // not for search forms that do not belong to a page, e.g. the one in the header
             if ($this->baseListOwner && $this->config()->get('always_only_this_section')) {
@@ -191,6 +192,25 @@ class ProductSearchForm extends Form
         }
 
         return parent::forTemplate();
+    }
+
+    /**
+     * "from 70 to 30" is searched as 30 to 70 (see ProductSearchFilter), so it is shown that way too.
+     * Done when rendering, as the values may come from the url or from the session.
+     */
+    protected function orderPriceRange(): void
+    {
+        $from = $this->Fields()->dataFieldByName('MinimumPrice');
+        $to = $this->Fields()->dataFieldByName('MaximumPrice');
+        if (! $from || ! $to) {
+            return;
+        }
+        $min = (float) $from->dataValue();
+        $max = (float) $to->dataValue();
+        if ($max > 0 && $min > $max) {
+            $from->setValue($max);
+            $to->setValue($min);
+        }
     }
 
     /**
