@@ -1261,7 +1261,10 @@ class ProductGroupController extends PageController
     protected function productListsHTMLCanBeCached(): bool
     {
         //todo: FIX!
-        return ! (bool) EcommerceConfig::inst()->OnlyShowProductsThatCanBePurchased;
+        $canBeCached = ! (bool) EcommerceConfig::inst()->OnlyShowProductsThatCanBePurchased;
+        $this->extend('updateProductListsHTMLCanBeCached', $canBeCached);
+
+        return $canBeCached;
     }
 
     /**
