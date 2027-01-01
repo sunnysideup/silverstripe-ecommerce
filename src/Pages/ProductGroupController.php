@@ -363,7 +363,9 @@ class ProductGroupController extends PageController
 
     public function ClientSideListDefaultSort(): string
     {
-        return $this->dataRecord->getListConfigCalculated('SORT');
+        // what the page is sorted by: not the page's own default when the address says otherwise
+        // (e.g. search results with ?sort=relevant)
+        return (string) $this->getCurrentUserPreferencesKey('SORT') ?: $this->dataRecord->getListConfigCalculated('SORT');
     }
 
     /**
