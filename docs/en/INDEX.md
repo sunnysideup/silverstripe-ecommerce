@@ -98,6 +98,11 @@ Sunnysideup\Ecommerce\Pages\ProductGroupController:
   client_side_list_max_products: 0
   # only put the current page in the html, the project loads the rest
   client_side_list_first_page_only: false
+
+Sunnysideup\Ecommerce\Forms\ProductSearchForm:
+  # on a page with products, always search that page only: no "Only search in" checkbox,
+  # the keyword field is labelled "Search in [page]" (css class search-in-section)
+  always_only_this_section: false
 ```
 
 `sort`, `filter`, `display`, `groupfilter` and `start` can be POSTed to a product group page, so that a

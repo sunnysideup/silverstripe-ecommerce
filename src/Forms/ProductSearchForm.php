@@ -67,6 +67,14 @@ class ProductSearchForm extends Form
     private static $include_price_filters = true;
 
     /**
+     * On a page with products: search only that page, without a checkbox to search everything.
+     * The keyword field is then labelled "Search in [page]" (css class: search-in-section).
+     *
+     * @var bool
+     */
+    private static $always_only_this_section = false;
+
+    /**
      * @param Controller $controller - associated controller
      * @param string     $name       - name of form
      */
@@ -161,6 +169,12 @@ class ProductSearchForm extends Form
     public function forTemplate()
     {
         if ($this->hasOnlyThisSection()) {
+            // not for search forms that do not belong to a page, e.g. the one in the header
+            if ($this->baseListOwner && $this->config()->get('always_only_this_section')) {
+                $this->searchOnlyThisSection();
+
+                return parent::forTemplate();
+            }
             $title = _t('ProductSearchForm.ONLY_SHOW', 'Only search in');
             if ($this->baseListOwner) {
                 $title .= ' <em>' . $this->baseListOwner->Title . '</em> ';
@@ -177,6 +191,17 @@ class ProductSearchForm extends Form
         }
 
         return parent::forTemplate();
+    }
+
+    /**
+     * says in the label of the keyword field what is searched
+     */
+    protected function searchOnlyThisSection(): void
+    {
+        $this->Fields()->dataFieldByName('OnlyThisSection')->setValue(1);
+        $this->Fields()->dataFieldByName('Keyword')
+            ->setTitle(_t('ProductSearchForm.SEARCH_IN', 'Search in {title}', ['title' => $this->baseListOwner->Title]))
+            ->addExtraClass('search-in-section');
     }
 
     //#######################################
