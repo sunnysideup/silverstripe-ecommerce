@@ -510,7 +510,8 @@ class BaseProductList extends AbstractProductsAndGroupsList
             }
         }
 
-        if (! empty($this->blockedProductsIds)) {
+        // also exclude products that an earlier list found: they are not checked again for this one
+        if (! empty($this->blockedProductsIds) || ! empty(self::$excluded_products)) {
             self::$excluded_products = array_unique(array_merge(
                 self::$excluded_products,
                 $this->blockedProductsIds

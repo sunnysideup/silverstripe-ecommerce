@@ -405,7 +405,7 @@ class UserPreference
             }
 
             if ($this->rootGroupController->HasSearchFilter()) {
-                $count = $this->getFinalProductList()->getRawCountCached();
+                $count = $this->rootGroupController->TotalCount();
                 // @todo: use applier name!
                 $productString = _t('ProductGroup.PRODUCTS_FOUND', 'Search Results');
 

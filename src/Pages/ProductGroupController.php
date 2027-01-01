@@ -42,6 +42,11 @@ class ProductGroupController extends PageController
     protected $productList;
 
     /**
+     * number of products in $productList, see TotalCount()
+     */
+    protected ?int $totalCountCache = null;
+
+    /**
      * the final product list that we use to collect products.
      *
      * @var FinalProductList
@@ -208,9 +213,26 @@ class ProductGroupController extends PageController
                     ->getProducts();
                 $this->setCachedProductList($this->productList);
             }
+
+            // after the cache, as the cached list can be older than what can be purchased now
+            $this->productList = $this->removeUnpurchasableProducts($this->productList);
         }
         // @return SS_List
         return $this->productList;
+    }
+
+    /**
+     * Products that can not be purchased must be removed here, before they are counted and paged,
+     * rather than skipped in the template (which leaves gaps in a page).
+     * BaseProductList already removes them when it builds a list, so nothing happens by default.
+     * Use an extension (updatePurchasableProductList) or overload this if canPurchase() can change
+     * without a product being saved (e.g. stock), or for lists that BaseProductList does not build (e.g. search).
+     */
+    protected function removeUnpurchasableProducts(DataList $list): DataList
+    {
+        $this->extend('updatePurchasableProductList', $list);
+
+        return $list;
     }
 
     /**
@@ -552,9 +574,14 @@ class ProductGroupController extends PageController
         return $perPage > $total ? $total : $perPage;
     }
 
+    /**
+     * The number of products in the list that is shown, i.e. with search, filters, etc... applied.
+     * Do not use the FinalProductList for this: when the list comes from the cache,
+     * nothing has been applied to it.
+     */
     public function TotalCount(): int
     {
-        return $this->getFinalProductList()->getRawCountCached();
+        return $this->totalCountCache ??= $this->getProductList()->count();
     }
 
     public function StartLimit(): int

@@ -43,3 +43,21 @@ Flush after changing this config.
 - `sort`, `filter`, `display`, `searchfilter` and the search form values must be plain strings (`sort[]=x` is ignored). `ProductSearchForm` ignores array values.
 - `ProductGroupFilter.maximum_number_of_group_tokens` (10): at most this many tokens of a `groupfilter` (`my-group.123,other-group.456`) are used.
 - `ProductGroupController.maximum_start` (50000): the highest `start` accepted. A `start` beyond the last product shows the last page.
+
+# Products that can not be purchased in a product list
+
+`ProductGroupController::TotalCount()` is the size of the list that is shown (`getProductList()`), also when its IDs
+come from the cache.
+
+Products that can not be purchased must be out of the list before it is counted and paged. `BaseProductList` removes
+them when it builds a list. If `canPurchase()` can change without a product being saved (e.g. stock), or for lists it
+does not build (e.g. search), remove them with an extension on the controller:
+
+```php
+public function updatePurchasableProductList(DataList &$list): void
+{
+    $list = $list->exclude(['ID' => $this->getSoldOutIds()]);
+}
+```
+
+It runs on every request that builds the list, so keep it cheap.
