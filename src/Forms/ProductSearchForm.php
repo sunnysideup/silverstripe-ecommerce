@@ -298,19 +298,46 @@ class ProductSearchForm extends Form
         }
         if ($doSearchAtAll) {
             $link = $this->getResultsPageLink();
-            if (! str_contains($link, '?')) {
-                $link .= '?';
-            } else {
-                $link .= '&';
+            $searchData = $this->getSearchDataForLink();
+            $parameters = [];
+            if ($searchData !== []) {
+                $parameters[] = $this->getVariableContainingSearchParams() . '=' . GetVariables::array_to_url_string($searchData);
             }
-            $link .= $this->getVariableContainingSearchParams() . '=' . GetVariables::array_to_url_string($this->cleanedData);
             if ($this->additionalGetParameters) {
-                $link .= '&' . trim((string) $this->additionalGetParameters, '&');
+                $parameters[] = trim((string) $this->additionalGetParameters, '&');
             }
-            //important - sort by relevancy
-            $link .= '&' . $this->getVariableContainingSortParam() . '=' . $this->defaultSort();
+            //important - sort by relevancy (without keywords there is nothing to be relevant to)
+            if (! empty($searchData['Keyword'])) {
+                $parameters[] = $this->getVariableContainingSortParam() . '=' . $this->defaultSort();
+            }
+            if ($parameters !== []) {
+                $link .= (str_contains($link, '?') ? '&' : '?') . implode('&', $parameters);
+            }
             $this->controller->redirect($link);
         }
+    }
+
+    /**
+     * what goes in the address of the results: only what narrows the list down
+     */
+    protected function getSearchDataForLink(): array
+    {
+        $data = $this->cleanedData;
+        foreach (['MinimumPrice', 'MaximumPrice'] as $name) {
+            // an empty price comes in as "0.00"
+            $price = (float) str_replace(',', '', (string) ($data[$name] ?? ''));
+            if ($price > 0) {
+                $data[$name] = $price;
+            } else {
+                unset($data[$name]);
+            }
+        }
+        // says nothing if it is always so, or if there is nothing else to search for
+        if ($this->config()->get('always_only_this_section') || array_keys($data) === ['OnlyThisSection']) {
+            unset($data['OnlyThisSection']);
+        }
+
+        return $data;
     }
 
     //#######################################
