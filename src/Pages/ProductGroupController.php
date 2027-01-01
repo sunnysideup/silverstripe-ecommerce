@@ -107,6 +107,12 @@ class ProductGroupController extends PageController
     private static $client_side_list_max_products = 0;
 
     /**
+     * In the client side list mode: only put the current page in the html (the rest is loaded by the
+     * browser), and leave `start` in the url. Otherwise every product of the list is in the page.
+     */
+    private static bool $client_side_list_first_page_only = false;
+
+    /**
      * The highest `start` (offset of the first product shown) that is accepted. There are fewer products than this.
      *
      * @var int
@@ -285,7 +291,11 @@ class ProductGroupController extends PageController
             $names[] = $values['getVariable'];
         }
 
-        return array_intersect_key($this->request->getVars(), array_flip($names));
+        // posted values win, as in UserPreference - apart from start, which is made safe in the get variables
+        $posted = $this->request->postVars();
+        unset($posted['start']);
+
+        return array_intersect_key(array_merge($this->request->getVars(), $posted), array_flip($names));
     }
 
     /**
@@ -400,6 +410,9 @@ class ProductGroupController extends PageController
                 $map[(int) $id][] = $segment;
             }
         }
+
+        // lets the project add groups that can be filtered for without having a checkbox
+        $this->extend('updateClientListGroupMap', $map);
 
         return $map;
     }
@@ -611,7 +624,7 @@ class ProductGroupController extends PageController
 
     public function getProductsPerPageCalculated(): int
     {
-        if ($this->IsShowFullList()) {
+        if ($this->IsShowFullList() && ! (int) Config::inst()->get(ProductGroup::class, 'fixed_products_per_page')) {
             // there is still pagination, but we show more of them.
             return $this->getProductsPerPage() * 4;
         } else {
@@ -644,6 +657,14 @@ class ProductGroupController extends PageController
     }
 
     protected function pageStart(): int
+    {
+        return $this->getListStart();
+    }
+
+    /**
+     * the offset of the first product shown, see normaliseStartVariable.
+     */
+    public function getListStart(): int
     {
         return (int) $this->request->getVar('start');
     }
@@ -1085,7 +1106,9 @@ class ProductGroupController extends PageController
             }
         }
 
-        if (isset($getVars['start'])) {
+        // with only the first page in the html, ?start= is a real page, unless the list is also sorted etc...
+        $keepStart = [] === $hashVars && $this->config()->get('client_side_list_first_page_only');
+        if (! $keepStart && isset($getVars['start'])) {
             $start = (int) $getVars['start'];
             $perPage = max(1, $this->getProductsPerPageCalculated());
             $page = (int) ($start / $perPage) + 1;
@@ -1096,7 +1119,7 @@ class ProductGroupController extends PageController
             unset($getVars['start']);
         }
 
-        if ($hashVars === [] && ! isset($this->request->getVars()['start'])) {
+        if ($hashVars === [] && ($keepStart || ! isset($this->request->getVars()['start']))) {
             return '';
         }
 
@@ -1227,6 +1250,12 @@ class ProductGroupController extends PageController
      */
     protected function normaliseStartVariable(): void
     {
+        // start can be POSTed, like the sort and filter options: from here on only the get variable is used
+        $posted = $this->request->postVar('start');
+        if (null !== $posted) {
+            $this->request['start'] = $posted;
+        }
+
         $start = $this->request->getVar('start');
         if (null === $start) {
             return;
@@ -1277,7 +1306,7 @@ class ProductGroupController extends PageController
         $obj = null;
         if ($list->exists()) {
             $obj = PaginatedList::create($list, $this->getListRequest());
-            if ($this->ClientSideListMode()) {
+            if ($this->ClientSideListMode() && ! $this->config()->get('client_side_list_first_page_only')) {
                 // everything on one page, the browser does the paging
                 $obj->setPageStart(0);
                 $obj->setPageLength(max(1, $list->count()));

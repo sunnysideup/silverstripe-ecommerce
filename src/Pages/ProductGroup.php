@@ -62,6 +62,12 @@ class ProductGroup extends Page
 {
     private static bool $ajaxify_product_list = true;
 
+    /**
+     * The same number of products per page for every list, whatever is set in the CMS (and no longer
+     * list with the "all" display option). Set to zero to use the CMS settings.
+     */
+    private static int $fixed_products_per_page = 0;
+
     protected $baseProductList;
 
     protected static $filterForCandidateCategoriesCache = [];
@@ -306,6 +312,10 @@ class ProductGroup extends Page
             }
         }
 
+        if ((int) $this->config()->get('fixed_products_per_page') > 0) {
+            $fields->removeByName('NumberOfProductsPerPage');
+        }
+
         $this->addDropDownForListConfig($fields, 'FILTER', _t('ProductGroup.DEFAULTFILTER', 'Default Filter'));
 
         $this->addDropDownForListConfig($fields, 'SORT', _t('ProductGroup.DEFAULTSORTORDER', 'Default Sort Order'));
@@ -453,7 +463,9 @@ class ProductGroup extends Page
 
     public function getProductsPerPage(?int $default = 10): int
     {
-        return (int) $this->recursiveValue('NumberOfProductsPerPage', $default);
+        $fixed = (int) $this->config()->get('fixed_products_per_page');
+
+        return $fixed > 0 ? $fixed : (int) $this->recursiveValue('NumberOfProductsPerPage', $default);
     }
 
     public function getSortFilterDisplayValueDefault(string $dbFieldName, ?string $default = BaseApplyer::DEFAULT_NAME): string

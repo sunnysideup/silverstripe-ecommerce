@@ -232,15 +232,16 @@ class UserPreference
                     $newPreference = null;
                 }
 
+                // lists that are reloaded with javascript POST the options, so that there are no urls for them
+                $posted = $this->request->postVar($getVariableName);
+                if (is_string($posted) && '' !== $posted) {
+                    $newPreference = $posted;
+                }
+
                 if ('GROUPFILTER' === $type) {
                     // group filters are sent as a POST variable so that robots can not
                     // crawl every combination (see ProductGroupController::init).
                     // A (single) GET variable is still supported.
-                    $postedPreference = $this->request->postVar($getVariableName);
-                    if ($postedPreference) {
-                        $newPreference = $postedPreference;
-                    }
-
                     if (! is_string($newPreference)) {
                         $newPreference = null;
                     }
@@ -366,7 +367,7 @@ class UserPreference
         $pageStart = '';
         if ($withPageNumber) {
             // the exact start (not the page number): start=32 and start=40 show different products
-            $pageStart = (int) $this->request->getVar('start');
+            $pageStart = $this->rootGroupController->getListStart();
         }
 
         $pageId = $this->rootGroup->ID;

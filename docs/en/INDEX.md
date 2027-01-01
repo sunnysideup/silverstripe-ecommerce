@@ -84,3 +84,22 @@ ProductPriceHistory::get_lowest_price($productId, 'Price', $from);
 ```
 
 Call `record()` when a product is published and from a daily job (discounts start and end without a save).
+
+## Product list settings
+
+```yml
+Sunnysideup\Ecommerce\Pages\ProductGroup:
+  # the same number of products per page for every list (0: use the CMS settings)
+  fixed_products_per_page: 0
+
+Sunnysideup\Ecommerce\Pages\ProductGroupController:
+  # lists up to this size can be filtered, sorted and paged in the browser (needs project templates
+  # and javascript, see clientSideListIsSupported)
+  client_side_list_max_products: 0
+  # only put the current page in the html, the project loads the rest
+  client_side_list_first_page_only: false
+```
+
+`sort`, `filter`, `display`, `groupfilter` and `start` can be POSTed to a product group page, so that a
+reloaded list does not need a url. Extensions can add options to filter for in the browser with
+`updateClientListGroupMap(array &$map)`.
