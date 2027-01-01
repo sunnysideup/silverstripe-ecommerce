@@ -69,3 +69,18 @@ It runs on every request that builds the list, so keep it cheap.
 - `ProductSorter` adds the ID as the last sort field (unless the list is already sorted on it), so that products
   with the same values can not move between pages. Use `addUniqueSortField()` in your own sorter if you sort yourself.
 
+
+# Price history
+
+`Model\Money\ProductPriceHistory` holds one row per price change of a product: what it sold for
+(discounts that everybody gets included), its shelf price, the reason and when. Nothing is recorded by
+itself: the project decides when, and what the selling price is.
+
+```php
+// adds a row only if one of the two prices differs from the last row of the product
+ProductPriceHistory::record($productId, $sellingPrice, $shelfPrice, 'published');
+// lowest price since $from, including the price that was already in force then
+ProductPriceHistory::get_lowest_price($productId, 'Price', $from);
+```
+
+Call `record()` when a product is published and from a daily job (discounts start and end without a save).
