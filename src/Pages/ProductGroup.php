@@ -482,7 +482,13 @@ class ProductGroup extends Page
     {
         $field = $this->getSortFilterDisplayValues($type, 'dbFieldName');
         if ($field) {
-            return $this->recursiveValue($field, BaseApplyer::DEFAULT_NAME);
+            $value = (string) $this->recursiveValue($field, BaseApplyer::DEFAULT_NAME);
+            // not an option that has been removed since it was saved
+            // (from the config: a new applyer without a list would stay cached, see getApplyer)
+            $applyer = $this->getProductGroupSchema()->getApplyerClassName($type);
+            if (array_key_exists($value, (array) Config::inst()->get($applyer, 'options'))) {
+                return $value;
+            }
         }
 
         return BaseApplyer::DEFAULT_NAME;
