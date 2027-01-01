@@ -2,6 +2,9 @@
 
 namespace Sunnysideup\Ecommerce\ProductsAndGroups\Applyers;
 
+use SilverStripe\ORM\DataList;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DataQuery;
 use Sunnysideup\Ecommerce\Api\ArrayMethods;
 use Sunnysideup\Ecommerce\Pages\Product;
 
@@ -66,11 +69,27 @@ class ProductSorter extends BaseApplyer
             } elseif ($sort) {
                 $this->products = $this->products->orderBy($sort);
             }
+            $this->products = $this->addUniqueSortField($this->products);
             // @todo
             $this->applyEnd($key, $params);
         }
 
         return $this;
+    }
+
+    /**
+     * Products with the same sort values have no fixed order in the database, so they could move from
+     * one page to another. The ID is added as the last sort field to stop this.
+     */
+    protected function addUniqueSortField(DataList $list): DataList
+    {
+        return $list->alterDataQuery(function (DataQuery $query): void {
+            $column = '"' . DataObject::getSchema()->baseDataTable($query->dataClass()) . '"."ID"';
+            // a second sort on the same column would replace the direction of the first one
+            if (! isset($query->query()->getOrderBy()[$column])) {
+                $query->sort($column, 'ASC', false);
+            }
+        });
     }
 
     /**

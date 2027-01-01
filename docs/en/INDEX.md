@@ -61,3 +61,11 @@ public function updatePurchasableProductList(DataList &$list): void
 ```
 
 It runs on every request that builds the list, so keep it cheap.
+
+# Ajax product lists: history and sort order
+
+- `EcomCart.js` remembers which list is on the page (`shownListKey`: path, query and a POSTed group filter
+  combination). On back / forward it loads the list of the address if that is different, also after a refresh.
+- `ProductSorter` adds the ID as the last sort field (unless the list is already sorted on it), so that products
+  with the same values can not move between pages. Use `addUniqueSortField()` in your own sorter if you sort yourself.
+

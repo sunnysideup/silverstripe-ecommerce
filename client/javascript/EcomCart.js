@@ -512,6 +512,8 @@ const EcomCart = {
       window.location.href
     )
     EcomCart.liveGroupFilterTokens = EcomCart.initialGroupFilterTokens.slice()
+    // the list as loaded with the page, see onpopstate
+    EcomCart.shownListKey = EcomCart.listKey(null)
     // a combination of group filters is not in the url (it is POSTed),
     // after a reload we get it back from the history entry.
     if (EcomCart.ajaxifyProductList) {
@@ -733,14 +735,19 @@ const EcomCart = {
       // fix for back button
     }
 
-    // always do the popstate
+    // back and forward: the address has changed, so make the list on the page match it.
+    // This also applies after a refresh (or coming back from another page), when
+    // nothing has been loaded with ajax yet.
     window.onpopstate = function (e) {
-      if (EcomCart.hasAjaxProductLoad) {
-        if (EcomCart.restoreGroupFilterFromHistoryState(e.state)) {
-          return
-        }
-        const newUrl = window.location.href
-        window.location.href = newUrl
+      if (!EcomCart.ajaxifyProductList && !EcomCart.hasAjaxProductLoad) {
+        return
+      }
+      // e.g. only the # part of the address has changed
+      if (EcomCart.listKey(e.state) === EcomCart.shownListKey) {
+        return
+      }
+      if (!EcomCart.restoreGroupFilterFromHistoryState(e.state)) {
+        window.location.reload()
       }
     }
     // window.addEventListener('beforeunload', () => {
@@ -755,6 +762,31 @@ const EcomCart = {
   },
 
   hasAjaxProductLoad: false,
+
+  /**
+   * the list that is on the page, see listKey
+   */
+  shownListKey: '',
+
+  /**
+   * Identifies the list that belongs to the current address and a history state: the path and
+   * query, plus a combination of group filters, which is only in the state.
+   *
+   * @param {Object} state the history state
+   * @return {String}
+   */
+  listKey: function (state) {
+    const tokens =
+      state && 'string' === typeof state.groupFilter
+        ? state.groupFilter.split(',').filter(Boolean)
+        : []
+
+    return (
+      window.location.pathname +
+      window.location.search +
+      (tokens.length > 1 ? ' ' + tokens.join(',') : '')
+    )
+  },
 
   /**
    * disables / enables the group filter form inputs, so they can not be
@@ -853,6 +885,8 @@ const EcomCart = {
             EcomCart.removeAjaxParam(requestUrl)
           )
         }
+
+        EcomCart.shownListKey = EcomCart.listKey(window.history.state)
 
         document.title = pageTitle
         // update changes
