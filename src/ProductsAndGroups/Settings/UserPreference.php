@@ -3,6 +3,7 @@
 namespace Sunnysideup\Ecommerce\ProductsAndGroups\Settings;
 
 use SilverStripe\CMS\Controllers\ContentController;
+use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
@@ -642,7 +643,8 @@ class UserPreference
                 }
             }
 
-            self::$linkTemplateCache[$cacheKey] = count($getVars) ? $base . '?' . http_build_query($getVars) : $base;
+            // join_links: the link can already have a query string (?stage=Stage in draft)
+            self::$linkTemplateCache[$cacheKey] = count($getVars) ? Controller::join_links($base, '?' . http_build_query($getVars)) : $base;
         }
 
         return self::$linkTemplateCache[$cacheKey];
