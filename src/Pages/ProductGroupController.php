@@ -1075,7 +1075,8 @@ class ProductGroupController extends PageController
         }
 
         // search results are always done on the server
-        if ($this->isSearchResults || $this->request->getVar($this->getSortFilterDisplayValues('SEARCHFILTER', 'getVariable'))) {
+        $searchVariable = $this->getSortFilterDisplayValues('SEARCHFILTER', 'getVariable');
+        if ($this->isSearchResults || $this->request->getVar($searchVariable) || $this->request->postVar($searchVariable)) {
             return false;
         }
 
